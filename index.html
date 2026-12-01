@@ -51,7 +51,9 @@
       cursor: pointer; text-decoration: none; width: 100%;
     }
     .btn:hover { opacity: 0.92; }
-    .btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn-outline {
+      background: transparent; color: var(--accent); border: 1.5px solid var(--accent);
+    }
     .section {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 18px 20px; margin-top: 16px;
@@ -82,8 +84,8 @@
           <h2>Windows Desktop Word</h2>
           <ol>
             <li>Download the 1-click installer below.</li>
-            <li>Double-click <strong>Install-BetterCite-Windows.bat</strong> (click <em>Yes</em> when prompted to create the Trusted Catalog).</li>
-            <li>Open Word → <strong>Home → Add-ins → More Add-ins → SHARED FOLDER → BetterCite</strong>.</li>
+            <li>Double-click <strong>Install-BetterCite-Windows.bat</strong> (click <em>Yes</em> if prompted to create the Trusted Catalog).</li>
+            <li>Open Word → <strong>Home → Add-ins → Advanced → Shared Folder → BetterCite</strong>.</li>
           </ol>
         </div>
         <button class="btn" id="btnDlWindows">Download Windows Installer (.bat)</button>
@@ -188,37 +190,7 @@
 
       document.getElementById("btnDlWindows").addEventListener("click", () => {
         const b64 = btoa(unescape(encodeURIComponent(buildManifestXml())));
-        const bat = [
-          "@echo off",
-          "title BetterCite Installer for Microsoft Word",
-          "setlocal",
-          "net session >nul 2>&1",
-          "if %errorlevel% neq 0 (",
-          "  powershell -NoProfile -ExecutionPolicy Bypass -Command \"Start-Process -FilePath '%~f0' -Verb RunAs\"",
-          "  exit /b",
-          ")",
-          "echo Installing BetterCite for Microsoft Word...",
-          "powershell -NoProfile -ExecutionPolicy Bypass -Command ^",
-          ` "$xml = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${b64}')); ^`,
-          "  $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; ^",
-          "  New-Item -ItemType Directory -Force -Path $dir | Out-Null; ^",
-          "  $mPath = Join-Path $dir 'bettercite-manifest.xml'; ^",
-          "  [System.IO.File]::WriteAllText($mPath, $xml, [System.Text.UTF8Encoding]::new($false)); ^",
-          "  $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; ^",
-          "  $ok = $false; ^",
-          "  try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev | Out-Null; $ok = $true } catch {}; ^",
-          "  if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') 2>&1 | Out-Null }; ^",
-          "  $guid = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; ^",
-          "  $reg = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $guid; ^",
-          "  New-Item -Path $reg -Force | Out-Null; ^",
-          "  Set-ItemProperty -Path $reg -Name 'Id' -Value $guid; ^",
-          "  Set-ItemProperty -Path $reg -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); ^",
-          "  Set-ItemProperty -Path $reg -Name 'Flags' -Type DWord -Value 1; ^",
-          "  Write-Host '[SUCCESS] BetterCite Trusted Catalog installed!' -ForegroundColor Green; ^",
-          "  Write-Host 'Close and reopen Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite.'\"",
-          "echo.",
-          "pause"
-        ].join("\r\n") + "\r\n";
+        const bat = `@echo off\r\ntitle BetterCite Installer for Microsoft Word\r\necho Installing BetterCite for Microsoft Word...\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command ^\r\n "$xml = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${b64}')); ^\r\n  $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; ^\r\n  New-Item -ItemType Directory -Force -Path $dir | Out-Null; ^\r\n  $mPath = Join-Path $dir 'bettercite-manifest.xml'; ^\r\n  [System.IO.File]::WriteAllText($mPath, $xml, [System.Text.UTF8Encoding]::new($false)); ^\r\n  $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); ^\r\n  if ($isAdmin) { ^\r\n    net share BetterCiteCatalog /delete 2>$null | Out-Null; ^\r\n    net share BetterCiteCatalog=$dir /GRANT:Everyone,READ | Out-Null; ^\r\n    $guid = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; ^\r\n    $reg = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $guid; ^\r\n    New-Item -Path $reg -Force | Out-Null; ^\r\n    Set-ItemProperty -Path $reg -Name 'Id' -Value $guid; ^\r\n    Set-ItemProperty -Path $reg -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); ^\r\n    Set-ItemProperty -Path $reg -Name 'Flags' -Type DWord -Value 1; ^\r\n    Write-Host 'Installed as Persistent Trusted Add-in Catalog!' -ForegroundColor Green; ^\r\n    Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite.'; ^\r\n  } else { ^\r\n    $devReg = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\Developer'; ^\r\n    New-Item -Path $devReg -Force | Out-Null; ^\r\n    Set-ItemProperty -Path $devReg -Name '7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70' -Value $mPath; ^\r\n    Write-Host 'Installed for current user (Non-Admin mode)!' -ForegroundColor Yellow; ^\r\n    Write-Host 'Tip: Right-click this file -> Run as administrator for permanent Shared Folder persistence.'; ^\r\n    Write-Host 'Open Word -> Home -> Add-ins -> Developer Add-ins -> BetterCite.'; ^\r\n  }"\r\necho.\r\npause\r\n`;
         downloadFile("Install-BetterCite-Windows.bat", bat, "application/x-bat");
       });
     })();

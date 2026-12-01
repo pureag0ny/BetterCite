@@ -2,7 +2,7 @@
 
 **BetterCite** is a cross-platform Microsoft Word add-in that lets you search live academic literature directly inside Word, evaluate article impact at a glance, and insert co-author-safe citations and bibliographies in 34+ major journal styles—without maintaining a personal reference library or external account.
 
-> **Install Portal:** https://pureag0ny.github.io/BetterCite/
+> **Install Portal:** https:bettercite.fil-emrich.workers.dev
 
 ---
 

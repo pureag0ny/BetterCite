@@ -66,7 +66,7 @@
     <header class="hero">
       <img src="assets/icon-128.png" alt="BetterCite" />
       <div>
-        <h1>BetterCite for Microsoft Word <span class="pill">v2.0 Cross-OS</span></h1>
+        <h1>BetterCite for Microsoft Word <span class="pill">v2.1 Cross-OS</span></h1>
         <p>Search PubMed, OpenAlex, Europe PMC &amp; Google Scholar directly in Word, inspect impact metrics, and co-author manuscripts in 34+ journal styles — zero local servers or personal reference libraries required.</p>
       </div>
     </header>
@@ -81,9 +81,9 @@
         <div>
           <h2>Windows Desktop Word</h2>
           <ol>
-            <li>Download the 1-click installer below.</li>
-            <li>Double-click <strong>Install-BetterCite-Windows.bat</strong> (click <em>Yes</em> when prompted to create the Trusted Catalog).</li>
-            <li>Open Word → <strong>Home → Add-ins → More Add-ins → SHARED FOLDER → BetterCite</strong>.</li>
+            <li>Close Word and download the installer below.</li>
+            <li>Double-click <strong>Install-BetterCite-Windows.bat</strong> (click <em>Yes</em> when prompted).</li>
+            <li>Open Word → <strong>Home → Add-ins → More Add-ins → SHARED FOLDER → BetterCite</strong>, then open the <strong>References</strong> tab.</li>
           </ol>
         </div>
         <button class="btn" id="btnDlWindows">Download Windows Installer (.bat)</button>
@@ -94,8 +94,8 @@
           <h2>macOS Desktop Word</h2>
           <ol>
             <li>Download the macOS installer below.</li>
-            <li>Right-click <strong>Install-BetterCite-Mac.command</strong> → <strong>Open</strong> (copies manifest into Word's <code>wef</code> folder).</li>
-            <li>Open Word → <strong>Home → Add-ins → Developer Add-ins → BetterCite</strong>.</li>
+            <li>Right-click <strong>Install-BetterCite-Mac.command</strong> → <strong>Open</strong>.</li>
+            <li>Open Word → <strong>Home → Add-ins → Developer Add-ins → BetterCite</strong>, then open the <strong>References</strong> tab.</li>
           </ol>
         </div>
         <button class="btn" id="btnDlMac">Download macOS Installer (.command)</button>
@@ -136,17 +136,16 @@
   xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
   xsi:type="TaskPaneApp">
   <Id>7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70</Id>
-  <Version>2.0.0.0</Version>
+  <Version>2.1.0.0</Version>
   <ProviderName>BetterCite</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="BetterCite"/>
-  <Description DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar, inspect citation impact metrics, and insert co-author-safe citations in 34+ journal styles."/>
+  <Description DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar and insert formatted citations in 34+ journal styles."/>
   <IconUrl DefaultValue="${appUrl}/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="${appUrl}/assets/icon-64.png"/>
   <SupportUrl DefaultValue="${appUrl}/index.html"/>
   <AppDomains><AppDomain>${appOrigin}</AppDomain></AppDomains>
   <Hosts><Host Name="Document"/></Hosts>
-  <Requirements><Sets DefaultMinVersion="1.3"><Set Name="WordApi" MinVersion="1.3"/></Sets></Requirements>
   <DefaultSettings><SourceLocation DefaultValue="${appUrl}/taskpane.html"/></DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -154,15 +153,25 @@
       <GetStarted><Title resid="GetStarted.Title"/><Description resid="GetStarted.Description"/><LearnMoreUrl resid="GetStarted.LearnMoreUrl"/></GetStarted>
       <FunctionFile resid="Commands.Url"/>
       <ExtensionPoint xsi:type="PrimaryCommandSurface">
-        <OfficeTab id="TabReferences"><Group id="BetterCite.RefGroup"><Label resid="Group.Label"/><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Control xsi:type="Button" id="BetterCite.OpenRefButton"><Label resid="TaskpaneButton.Label"/><Supertip><Title resid="TaskpaneButton.Label"/><Description resid="TaskpaneButton.Tooltip"/></Supertip><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Action xsi:type="ShowTaskpane"><TaskpaneId>BetterCitePaneId</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action></Control></Group></OfficeTab>
-        <OfficeTab id="TabHome"><Group id="BetterCite.HomeGroup"><Label resid="Group.Label"/><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Control xsi:type="Button" id="BetterCite.OpenHomeButton"><Label resid="TaskpaneButton.Label"/><Supertip><Title resid="TaskpaneButton.Label"/><Description resid="TaskpaneButton.Tooltip"/></Supertip><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Action xsi:type="ShowTaskpane"><TaskpaneId>BetterCitePaneId</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action></Control></Group></OfficeTab>
+        <OfficeTab id="TabReferences">
+          <Group id="CommandsGroup">
+            <Label resid="CommandsGroup.Label"/>
+            <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+            <Control xsi:type="Button" id="TaskpaneButton">
+              <Label resid="TaskpaneButton.Label"/>
+              <Supertip><Title resid="TaskpaneButton.Label"/><Description resid="TaskpaneButton.Tooltip"/></Supertip>
+              <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+              <Action xsi:type="ShowTaskpane"><TaskpaneId>ButtonId1</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action>
+            </Control>
+          </Group>
+        </OfficeTab>
       </ExtensionPoint>
     </DesktopFormFactor></Host></Hosts>
     <Resources>
       <bt:Images><bt:Image id="Icon.16x16" DefaultValue="${appUrl}/assets/icon-16.png"/><bt:Image id="Icon.32x32" DefaultValue="${appUrl}/assets/icon-32.png"/><bt:Image id="Icon.80x80" DefaultValue="${appUrl}/assets/icon-80.png"/></bt:Images>
       <bt:Urls><bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="${appUrl}/index.html"/><bt:Url id="Commands.Url" DefaultValue="${appUrl}/commands.html"/><bt:Url id="Taskpane.Url" DefaultValue="${appUrl}/taskpane.html"/></bt:Urls>
-      <bt:ShortStrings><bt:String id="GetStarted.Title" DefaultValue="Welcome to BetterCite"/><bt:String id="Group.Label" DefaultValue="BetterCite"/><bt:String id="TaskpaneButton.Label" DefaultValue="BetterCite"/></bt:ShortStrings>
-      <bt:LongStrings><bt:String id="GetStarted.Description" DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar directly inside Word and collaborate on multi-authored manuscripts."/><bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open BetterCite to search academic literature and insert citations."/></bt:LongStrings>
+      <bt:ShortStrings><bt:String id="GetStarted.Title" DefaultValue="Get started with BetterCite"/><bt:String id="CommandsGroup.Label" DefaultValue="BetterCite"/><bt:String id="TaskpaneButton.Label" DefaultValue="BetterCite"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="GetStarted.Description" DefaultValue="BetterCite loaded successfully. Go to the References tab and click BetterCite to get started."/><bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open BetterCite to search academic literature and insert formatted citations."/></bt:LongStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>`;
@@ -182,13 +191,13 @@
 
       document.getElementById("btnDlMac").addEventListener("click", () => {
         const xml = buildManifestXml();
-        const script = `#!/bin/bash\nset -e\nWEF_DIR="$HOME/Library/Containers/com.microsoft.Word/Data/Documents/wef"\nmkdir -p "$WEF_DIR"\ncat << 'EOF_MANIFEST' > "$WEF_DIR/bettercite-manifest.xml"\n${xml}\nEOF_MANIFEST\necho ""\necho "===================================================="\necho " BetterCite installed for Microsoft Word on macOS!"\necho "===================================================="\necho " 1. Quit and reopen Microsoft Word."\necho " 2. Click Home -> Add-ins -> Developer Add-ins -> BetterCite."\necho " 3. Look for BetterCite on the References or Home tab."\necho ""\nread -p "Press Enter to close..."\n`;
+        const script = `#!/bin/bash\nset -e\nWEF_DIR="$HOME/Library/Containers/com.microsoft.Word/Data/Documents/wef"\nmkdir -p "$WEF_DIR"\ncat << 'EOF_MANIFEST' > "$WEF_DIR/bettercite-manifest.xml"\n${xml}\nEOF_MANIFEST\necho ""\necho "===================================================="\necho " BetterCite v2.1 installed for Microsoft Word (Mac)!"\necho "===================================================="\necho " 1. Quit and reopen Microsoft Word."\necho " 2. Click Home -> Add-ins -> Developer Add-ins -> BetterCite."\necho " 3. Open the References tab and click BetterCite."\necho ""\nread -p "Press Enter to close..."\n`;
         downloadFile("Install-BetterCite-Mac.command", script, "application/x-sh");
       });
 
       document.getElementById("btnDlWindows").addEventListener("click", () => {
         const xml = buildManifestXml();
-        const psCmd = "$raw = Get-Content -Raw -Encoding UTF8 $env:SELF; $idx = $raw.IndexOf('<?xml'); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx); $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') 2>&1 | Out-Null }; $g = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; $r = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $g; New-Item -Path $r -Force | Out-Null; Set-ItemProperty -Path $r -Name 'Id' -Value $g; Set-ItemProperty -Path $r -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); Set-ItemProperty -Path $r -Name 'Flags' -Type DWord -Value 1; Write-Host '[SUCCESS] BetterCite Trusted Catalog installed!' -ForegroundColor Green; Write-Host 'Close and reopen Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite.'";
+        const psCmd = "$raw = Get-Content -Raw -Encoding UTF8 $env:SELF; $idx = $raw.IndexOf('<?xml'); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx); $wef = Join-Path $env:LOCALAPPDATA 'Microsoft\\Office\\16.0\\Wef'; if (Test-Path $wef) { Get-ChildItem -Path $wef -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }; $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') 2>&1 | Out-Null }; $g = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; $r = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $g; New-Item -Path $r -Force | Out-Null; Set-ItemProperty -Path $r -Name 'Id' -Value $g; Set-ItemProperty -Path $r -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); Set-ItemProperty -Path $r -Name 'Flags' -Type DWord -Value 1; Write-Host '[SUCCESS] BetterCite v2.1 installed and cache cleared!' -ForegroundColor Green; Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite, then open the References tab.'";
         const bat = [
           "@echo off",
           "title BetterCite Installer for Microsoft Word",
@@ -199,7 +208,7 @@
           '  powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:SELF -Verb RunAs"',
           "  exit /b",
           ")",
-          "echo Installing BetterCite for Microsoft Word...",
+          "echo Installing BetterCite v2.1 for Microsoft Word...",
           `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psCmd}"`,
           "echo.",
           "pause",

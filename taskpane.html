@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+  <title>BetterCite — Word Add-in</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Brand Header -->
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <img src="assets/icon-32.png" alt="BetterCite" class="brand-logo" />
+          <div>
+            <div class="brand-title">BetterCite <span class="version-pill">v2.0</span></div>
+            <div class="host-status" id="hostStatus">Connecting to Word…</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btnSync" class="icon-btn" title="Sync co-author edits, auto-heal pasted citations & renumber">↻ Sync</button>
+          <button id="btnTheme" class="icon-btn" title="Toggle Dark / Light theme">🌙</button>
+        </div>
+      </div>
+
+      <!-- Active Style Pill Bar -->
+      <div class="style-strip">
+        <span class="style-strip-label">Style:</span>
+        <button id="btnActiveStyle" class="active-style-pill" title="Change citation style">Nature</button>
+        <button id="btnQuickBib" class="mini-action-btn" title="Insert or update References section in Word">+ References</button>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="search" role="tab">Search</button>
+        <button class="nav-tab" data-tab="styles" role="tab">Styles (34)</button>
+        <button class="nav-tab" data-tab="doc" role="tab">In Doc <span id="docCountBadge" class="count-badge">0</span></button>
+      </nav>
+    </header>
+
+    <div id="browserBanner" class="browser-banner hidden">
+      <strong>Browser Preview Mode</strong> — Install BetterCite in Word (Windows, Mac, or Web) via the <a href="index.html" style="color:inherit;font-weight:700;">Install Page</a> to cite directly inside your <code>.docx</code>.
+    </div>
+
+    <!-- ==================== TAB 1: SEARCH ==================== -->
+    <main id="tab-search" class="tab-panel active">
+      <div class="source-bar" role="group" aria-label="Literature source">
+        <button class="source-btn active" data-source="openalex">OpenAlex</button>
+        <button class="source-btn" data-source="pubmed">PubMed</button>
+        <button class="source-btn" data-source="epmc">Europe PMC</button>
+        <button class="source-btn" data-source="scholar">G. Scholar</button>
+      </div>
+
+      <div id="scholarBanner" class="scholar-banner hidden">
+        <div class="scholar-banner-top">
+          <span class="scholar-note">Scholar-Broad Open Index (articles, preprints, books &amp; theses)</span>
+          <a id="btnOpenGoogleScholar" href="https://scholar.google.com" target="_blank" rel="noopener" class="ext-link-btn">Open in G. Scholar ↗</a>
+        </div>
+        <details class="serpapi-details">
+          <summary>Connect SerpApi Key (Optional live Google Scholar)</summary>
+          <div class="serpapi-row">
+            <input type="password" id="serpApiInput" placeholder="Paste SerpApi key (stored locally)" />
+            <button id="btnSaveSerpKey" class="btn-secondary-sm">Save</button>
+          </div>
+          <div class="serpapi-hint">Supported natively on Cloudflare Pages &amp; Vercel; falls back automatically on static hosts.</div>
+        </details>
+      </div>
+
+      <div class="search-form">
+        <div class="search-input-group">
+          <select id="paramSelect" class="param-select" title="Search parameter">
+            <option value="all">All Fields</option>
+            <option value="title">Title</option>
+            <option value="author">Author</option>
+            <option value="pmid">PMID</option>
+            <option value="doi">DOI</option>
+          </select>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search topic, author, PMID, or DOI…" autocomplete="off" />
+          <button id="btnSearch" class="btn-primary-sm">Go</button>
+        </div>
+
+        <div class="quick-chips">
+          <span class="chips-label">Try:</span>
+          <button class="chip-btn" data-param="all" data-q="Akkermansia muciniphila semaglutide">Topic</button>
+          <button class="chip-btn" data-param="author" data-q="Cani PD">Author</button>
+          <button class="chip-btn" data-param="pmid" data-q="33976176">PMID</button>
+          <button class="chip-btn" data-param="doi" data-q="10.1038/s41591-020-01183-8">DOI</button>
+        </div>
+
+        <div class="toolbar-row">
+          <button id="btnToggleFilters" class="filter-toggle-btn">
+            ⚙ Filters <span id="filterCountPill" class="filter-count hidden">0</span>
+          </button>
+          <select id="sortSelect" class="sort-select" title="Sort results">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="citations">Sort: Most Cited</option>
+            <option value="velocity">Sort: Cites / Year</option>
+            <option value="newest">Sort: Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <section id="filterDrawer" class="filter-drawer hidden">
+        <div class="filter-grid">
+          <div class="filter-block">
+            <label class="filter-label">Publication Year</label>
+            <div class="preset-row">
+              <button class="preset-btn" data-year-preset="1">Last 1y</button>
+              <button class="preset-btn" data-year-preset="3">Last 3y</button>
+              <button class="preset-btn" data-year-preset="5">Last 5y</button>
+              <button class="preset-btn" data-year-preset="10">Last 10y</button>
+            </div>
+            <div class="range-row">
+              <input type="number" id="filterYearFrom" placeholder="From (e.g. 2020)" min="1900" max="2030" />
+              <span>–</span>
+              <input type="number" id="filterYearTo" placeholder="To (e.g. 2026)" min="1900" max="2030" />
+            </div>
+          </div>
+
+          <div class="filter-block journal-block">
+            <label class="filter-label">Journal</label>
+            <input type="text" id="filterJournalInput" placeholder="Type journal name (live autocomplete)…" autocomplete="off" />
+            <div id="journalDropdown" class="autocomplete-dropdown hidden"></div>
+            <div class="preset-row">
+              <button class="preset-btn journal-chip" data-jname="Nature">Nature</button>
+              <button class="preset-btn journal-chip" data-jname="Nature Medicine">Nat Med</button>
+              <button class="preset-btn journal-chip" data-jname="Cell">Cell</button>
+              <button class="preset-btn journal-chip" data-jname="Science">Science</button>
+              <button class="preset-btn journal-chip" data-jname="Gut">Gut</button>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <label class="filter-label">Minimum Citations</label>
+            <div class="preset-row">
+              <button class="preset-btn cite-preset" data-mincites="25">25+</button>
+              <button class="preset-btn cite-preset" data-mincites="100">100+</button>
+              <button class="preset-btn cite-preset" data-mincites="500">500+</button>
+              <button class="preset-btn cite-preset" data-mincites="1000">1,000+</button>
+            </div>
+            <div class="range-row">
+              <input type="number" id="filterMinCites" placeholder="Min cites" min="0" />
+              <span>–</span>
+              <input type="number" id="filterMaxCites" placeholder="Max cites" min="0" />
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <label class="filter-label">Impact / Landmark Status</label>
+            <select id="filterImpactTier" class="full-select">
+              <option value="all">Any Impact Tier</option>
+              <option value="landmark">Landmark Only</option>
+              <option value="high_plus">High Impact &amp; Landmark</option>
+              <option value="rising">Rising Star Only (≤3 yrs)</option>
+              <option value="notable_plus">Notable &amp; Above</option>
+            </select>
+          </div>
+
+          <div class="filter-block">
+            <label class="filter-label">Additional Author &amp; Article Type</label>
+            <input type="text" id="filterExtraAuthor" placeholder="Filter by co-author surname…" class="mb-6" />
+            <select id="filterArticleType" class="full-select">
+              <option value="all">All Document Types</option>
+              <option value="article">Original Research Article</option>
+              <option value="review">Review</option>
+              <option value="preprint">Preprint</option>
+            </select>
+          </div>
+
+          <div class="filter-checks">
+            <label class="check-item"><input type="checkbox" id="filterOA" /> Open Access only</label>
+            <label class="check-item"><input type="checkbox" id="filterHasAbstract" /> Has Abstract</label>
+            <label class="check-item"><input type="checkbox" id="filterNoPreprints" /> Exclude Preprints</label>
+          </div>
+
+          <div class="filter-footer">
+            <button id="btnClearFilters" class="btn-ghost-sm">Reset Filters</button>
+            <button id="btnApplyFilters" class="btn-primary-sm">Apply &amp; Search</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="activePills" class="active-pills hidden"></div>
+
+      <div class="results-meta-bar">
+        <span id="resultsMeta" class="results-meta">Ready to search</span>
+        <button id="btnToggleQueryDebug" class="query-debug-btn hidden">Query ▾</button>
+      </div>
+      <div id="queryDebugBox" class="query-debug-box hidden"></div>
+
+      <div id="batchBar" class="batch-bar hidden">
+        <span id="batchCountText">0 selected</span>
+        <div class="batch-actions">
+          <button id="btnClearSelection" class="btn-ghost-xs">Clear</button>
+          <button id="btnCiteBatch" class="btn-primary-xs">+ Cite Selected Together</button>
+        </div>
+      </div>
+
+      <div id="resultsList" class="results-list"></div>
+    </main>
+
+    <!-- ==================== TAB 2: STYLES (34) ==================== -->
+    <main id="tab-styles" class="tab-panel">
+      <div class="styles-controls">
+        <input type="text" id="styleSearchInput" class="search-input full-width" placeholder="Filter 34 journals &amp; styles (Nature, Cell, APA, Gut…)" />
+        <div class="style-filter-row">
+          <select id="styleCategoryFilter" class="half-select">
+            <option value="all">All Categories</option>
+            <option value="favorites">★ Favorites</option>
+            <option value="Top Multidisciplinary">Top Multidisciplinary</option>
+            <option value="Medical & Clinical">Medical &amp; Clinical</option>
+            <option value="Microbiology & Life Sciences">Microbiology &amp; Life Sciences</option>
+            <option value="General & STEM">General &amp; STEM</option>
+          </select>
+          <select id="styleTypeFilter" class="half-select">
+            <option value="all">All Inline Types</option>
+            <option value="numbered">Numbered (1, [1], ¹)</option>
+            <option value="author-year">Author-Year (Smith, 2024)</option>
+          </select>
+        </div>
+
+        <div class="format-toggles">
+          <label class="check-item"><input type="checkbox" id="toggleDoi" checked /> Include DOI</label>
+          <label class="check-item"><input type="checkbox" id="togglePmid" /> Include PMID</label>
+        </div>
+      </div>
+
+      <div class="style-preview-box">
+        <div class="preview-header">
+          <span class="preview-label">Live Preview</span>
+          <span id="previewStyleName" class="preview-name">Nature</span>
+        </div>
+        <div class="preview-inline">In-text: …metabolic resilience<span id="previewInlineSample"><sup>1</sup></span>.</div>
+        <div id="previewBibSample" class="preview-bib"></div>
+      </div>
+
+      <div id="stylesList" class="styles-list"></div>
+    </main>
+
+    <!-- ==================== TAB 3: IN DOCUMENT ==================== -->
+    <main id="tab-doc" class="tab-panel">
+      <div class="coauthor-banner">
+        <div class="coauthor-title">
+          <span class="coauthor-dot"></span>
+          <span id="storageModeLabel">Co-Author Safe (Embedded XML)</span>
+        </div>
+        <div class="coauthor-sub">
+          Citations travel inside this <code>.docx</code> across Windows, Mac &amp; Word Web — no shared account required. Click <strong>Sync</strong> after co-author edits or pasted paragraphs.
+        </div>
+      </div>
+
+      <div class="doc-actions-card">
+        <div class="doc-summary" id="docSummaryText">No citations in this document yet.</div>
+        <div class="doc-btn-grid">
+          <button id="btnInsertBib" class="btn-primary-sm">Insert / Update References</button>
+          <button id="btnSyncDocTab" class="btn-secondary-sm">↻ Co-Author Sync</button>
+        </div>
+        <div class="export-row">
+          <span class="export-label">Export:</span>
+          <button id="btnCopyBib" class="btn-ghost-xs">Copy Refs</button>
+          <button id="btnExportBibtex" class="btn-ghost-xs">BibTeX (.bib)</button>
+          <button id="btnExportRis" class="btn-ghost-xs">RIS (.ris)</button>
+        </div>
+      </div>
+
+      <div id="docCitedList" class="doc-cited-list"></div>
+    </main>
+
+    <!-- Floating Viewport-Aware Metric Explanation Tooltip -->
+    <div id="metricTooltip" class="metric-tooltip hidden" role="tooltip">
+      <div class="tooltip-header">
+        <span id="tooltipTitle" class="tooltip-title"></span>
+        <span id="tooltipBadge" class="tooltip-badge"></span>
+      </div>
+      <p id="tooltipBody" class="tooltip-body"></p>
+      <div id="tooltipBreakdown" class="tooltip-breakdown"></div>
+      <div id="tooltipFormula" class="tooltip-formula"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="styles-engine.js"></script>
+  <script src="api-clients.js"></script>
+  <script src="word-bridge.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>

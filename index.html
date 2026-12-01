@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BetterCite — Install for Microsoft Word (Windows, macOS &amp; Web)</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --accent: #2563eb; --accent-soft: #eff6ff;
+      --ok-bg: #ecfdf5; --ok-fg: #047857;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a; --surface: #1e293b; --border: #334155;
+        --text: #f1f5f9; --muted: #cbd5e1; --accent: #3b82f6; --accent-soft: rgba(59,130,246,.16);
+        --ok-bg: rgba(16,185,129,.16); --ok-fg: #6ee7b7;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55; padding: 28px 16px 60px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .hero {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    }
+    .hero img { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; }
+    .hero h1 { margin: 0 0 4px 0; font-size: 24px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .url-bar {
+      background: var(--ok-bg); color: var(--ok-fg); border: 1px solid currentColor;
+      border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .url-bar code { font-family: Consolas, monospace; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .card h2 { margin: 0 0 6px 0; font-size: 16.5px; }
+    .card p, .card ol { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .card ol { padding-left: 18px; }
+    .card li { margin-bottom: 5px; }
+    .btn {
+      display: inline-block; text-align: center; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; width: 100%;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-outline {
+      background: transparent; color: var(--accent); border: 1.5px solid var(--accent);
+    }
+    .section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; margin-top: 16px;
+    }
+    .section h3 { margin: 0 0 8px 0; font-size: 15.5px; }
+    .section p { margin: 0 0 8px 0; font-size: 13.5px; color: var(--muted); }
+    .pill { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img src="assets/icon-128.png" alt="BetterCite" />
+      <div>
+        <h1>BetterCite for Microsoft Word <span class="pill">v2.0 Cross-OS</span></h1>
+        <p>Search PubMed, OpenAlex, Europe PMC &amp; Google Scholar directly in Word, inspect impact metrics, and co-author manuscripts in 34+ journal styles — zero local servers or personal reference libraries required.</p>
+      </div>
+    </header>
+
+    <div class="url-bar">
+      <span>Live HTTPS Host Detected: <code id="liveUrlText"></code></span>
+      <a href="taskpane.html" style="color:inherit;font-weight:700;">Preview Add-in UI →</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h2>Windows Desktop Word</h2>
+          <ol>
+            <li>Download the 1-click installer below.</li>
+            <li>Double-click <strong>Install-BetterCite-Windows.bat</strong> (click <em>Yes</em> if prompted to create the Trusted Catalog).</li>
+            <li>Open Word → <strong>Home → Add-ins → Advanced → Shared Folder → BetterCite</strong>.</li>
+          </ol>
+        </div>
+        <button class="btn" id="btnDlWindows">Download Windows Installer (.bat)</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>macOS Desktop Word</h2>
+          <ol>
+            <li>Download the macOS installer below.</li>
+            <li>Right-click <strong>Install-BetterCite-Mac.command</strong> → <strong>Open</strong> (copies manifest into Word's <code>wef</code> folder).</li>
+            <li>Open Word → <strong>Home → Add-ins → Developer Add-ins → BetterCite</strong>.</li>
+          </ol>
+        </div>
+        <button class="btn" id="btnDlMac">Download macOS Installer (.command)</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Word on the Web (Any OS)</h2>
+          <ol>
+            <li>Download <strong>manifest.xml</strong> below.</li>
+            <li>Open any document in <a href="https://word.cloud.microsoft/" target="_blank" rel="noopener">word.cloud.microsoft</a>.</li>
+            <li>Click <strong>Home → Add-ins → More Settings → Upload My Add-in</strong> and select <code>manifest.xml</code>.</li>
+          </ol>
+        </div>
+        <button class="btn btn-outline" id="btnDlManifest">Download manifest.xml</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Co-Authoring &amp; Multi-Authored Manuscripts</h3>
+      <p><strong>No shared accounts or broken libraries:</strong> BetterCite embeds every cited paper and cluster directly inside your <code>.docx</code> using discrete Word Custom XML Parts. Co-authors on Windows, macOS, and Word on the Web can simultaneously cite references on OneDrive/SharePoint (or exchange drafts by email) without overwriting each other's citations.</p>
+      <p><strong>Copy/Paste Auto-Healing:</strong> If a co-author pastes a cited paragraph from another BetterCite manuscript, click <strong>↻ Sync</strong> and BetterCite automatically recovers the missing paper metadata from OpenAlex/PubMed via its embedded DOI/PMID hint.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const basePath = window.location.pathname.replace(/\/[^/]*$/, "").replace(/\/$/, "");
+      const appOrigin = window.location.origin;
+      const appUrl = appOrigin + basePath;
+      document.getElementById("liveUrlText").textContent = appUrl;
+
+      function buildManifestXml() {
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+  <Id>7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70</Id>
+  <Version>2.0.0.0</Version>
+  <ProviderName>BetterCite</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="BetterCite"/>
+  <Description DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar, inspect citation impact metrics, and insert co-author-safe citations in 34+ journal styles."/>
+  <IconUrl DefaultValue="${appUrl}/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="${appUrl}/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="${appUrl}/index.html"/>
+  <AppDomains><AppDomain>${appOrigin}</AppDomain></AppDomains>
+  <Hosts><Host Name="Document"/></Hosts>
+  <Requirements><Sets DefaultMinVersion="1.3"><Set Name="WordApi" MinVersion="1.3"/></Sets></Requirements>
+  <DefaultSettings><SourceLocation DefaultValue="${appUrl}/taskpane.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts><Host xsi:type="Document"><DesktopFormFactor>
+      <GetStarted><Title resid="GetStarted.Title"/><Description resid="GetStarted.Description"/><LearnMoreUrl resid="GetStarted.LearnMoreUrl"/></GetStarted>
+      <FunctionFile resid="Commands.Url"/>
+      <ExtensionPoint xsi:type="PrimaryCommandSurface">
+        <OfficeTab id="TabReferences"><Group id="BetterCite.RefGroup"><Label resid="Group.Label"/><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Control xsi:type="Button" id="BetterCite.OpenRefButton"><Label resid="TaskpaneButton.Label"/><Supertip><Title resid="TaskpaneButton.Label"/><Description resid="TaskpaneButton.Tooltip"/></Supertip><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Action xsi:type="ShowTaskpane"><TaskpaneId>BetterCitePaneId</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action></Control></Group></OfficeTab>
+        <OfficeTab id="TabHome"><Group id="BetterCite.HomeGroup"><Label resid="Group.Label"/><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Control xsi:type="Button" id="BetterCite.OpenHomeButton"><Label resid="TaskpaneButton.Label"/><Supertip><Title resid="TaskpaneButton.Label"/><Description resid="TaskpaneButton.Tooltip"/></Supertip><Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon><Action xsi:type="ShowTaskpane"><TaskpaneId>BetterCitePaneId</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action></Control></Group></OfficeTab>
+      </ExtensionPoint>
+    </DesktopFormFactor></Host></Hosts>
+    <Resources>
+      <bt:Images><bt:Image id="Icon.16x16" DefaultValue="${appUrl}/assets/icon-16.png"/><bt:Image id="Icon.32x32" DefaultValue="${appUrl}/assets/icon-32.png"/><bt:Image id="Icon.80x80" DefaultValue="${appUrl}/assets/icon-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="${appUrl}/index.html"/><bt:Url id="Commands.Url" DefaultValue="${appUrl}/commands.html"/><bt:Url id="Taskpane.Url" DefaultValue="${appUrl}/taskpane.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="GetStarted.Title" DefaultValue="Welcome to BetterCite"/><bt:String id="Group.Label" DefaultValue="BetterCite"/><bt:String id="TaskpaneButton.Label" DefaultValue="BetterCite"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="GetStarted.Description" DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar directly inside Word and collaborate on multi-authored manuscripts."/><bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open BetterCite to search academic literature and insert citations."/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>`;
+      }
+
+      function downloadFile(name, text, mime) {
+        const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("btnDlManifest").addEventListener("click", () => {
+        downloadFile("bettercite-manifest.xml", buildManifestXml(), "application/xml");
+      });
+
+      document.getElementById("btnDlMac").addEventListener("click", () => {
+        const xml = buildManifestXml();
+        const script = `#!/bin/bash\nset -e\nWEF_DIR="$HOME/Library/Containers/com.microsoft.Word/Data/Documents/wef"\nmkdir -p "$WEF_DIR"\ncat << 'EOF_MANIFEST' > "$WEF_DIR/bettercite-manifest.xml"\n${xml}\nEOF_MANIFEST\necho ""\necho "===================================================="\necho " BetterCite installed for Microsoft Word on macOS!"\necho "===================================================="\necho " 1. Quit and reopen Microsoft Word."\necho " 2. Click Home -> Add-ins -> Developer Add-ins -> BetterCite."\necho " 3. Look for BetterCite on the References or Home tab."\necho ""\nread -p "Press Enter to close..."\n`;
+        downloadFile("Install-BetterCite-Mac.command", script, "application/x-sh");
+      });
+
+      document.getElementById("btnDlWindows").addEventListener("click", () => {
+        const b64 = btoa(unescape(encodeURIComponent(buildManifestXml())));
+        const bat = `@echo off\r\ntitle BetterCite Installer for Microsoft Word\r\necho Installing BetterCite for Microsoft Word...\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command ^\r\n "$xml = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${b64}')); ^\r\n  $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; ^\r\n  New-Item -ItemType Directory -Force -Path $dir | Out-Null; ^\r\n  $mPath = Join-Path $dir 'bettercite-manifest.xml'; ^\r\n  [System.IO.File]::WriteAllText($mPath, $xml, [System.Text.UTF8Encoding]::new($false)); ^\r\n  $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); ^\r\n  if ($isAdmin) { ^\r\n    net share BetterCiteCatalog /delete 2>$null | Out-Null; ^\r\n    net share BetterCiteCatalog=$dir /GRANT:Everyone,READ | Out-Null; ^\r\n    $guid = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; ^\r\n    $reg = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $guid; ^\r\n    New-Item -Path $reg -Force | Out-Null; ^\r\n    Set-ItemProperty -Path $reg -Name 'Id' -Value $guid; ^\r\n    Set-ItemProperty -Path $reg -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); ^\r\n    Set-ItemProperty -Path $reg -Name 'Flags' -Type DWord -Value 1; ^\r\n    Write-Host 'Installed as Persistent Trusted Add-in Catalog!' -ForegroundColor Green; ^\r\n    Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite.'; ^\r\n  } else { ^\r\n    $devReg = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\Developer'; ^\r\n    New-Item -Path $devReg -Force | Out-Null; ^\r\n    Set-ItemProperty -Path $devReg -Name '7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70' -Value $mPath; ^\r\n    Write-Host 'Installed for current user (Non-Admin mode)!' -ForegroundColor Yellow; ^\r\n    Write-Host 'Tip: Right-click this file -> Run as administrator for permanent Shared Folder persistence.'; ^\r\n    Write-Host 'Open Word -> Home -> Add-ins -> Developer Add-ins -> BetterCite.'; ^\r\n  }"\r\necho.\r\npause\r\n`;
+        downloadFile("Install-BetterCite-Windows.bat", bat, "application/x-bat");
+      });
+    })();
+  </script>
+</body>
+</html>

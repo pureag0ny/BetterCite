@@ -1,5 +1,5 @@
 /**
- * BetterCite v2.0 Task Pane Controller (Cross-OS & Co-Authoring Ready)
+ * BetterCite v1.0 Task Pane Controller (Cross-OS & Co-Authoring Ready)
  */
 (function () {
   "use strict";

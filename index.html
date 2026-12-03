@@ -9,12 +9,14 @@
       --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
       --text: #0f172a; --muted: #475569; --accent: #2563eb; --accent-soft: #eff6ff;
       --ok-bg: #ecfdf5; --ok-fg: #047857;
+      --warn-bg: #fef3c7; --warn-fg: #92400e;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f172a; --surface: #1e293b; --border: #334155;
         --text: #f1f5f9; --muted: #cbd5e1; --accent: #3b82f6; --accent-soft: rgba(59,130,246,.16);
         --ok-bg: rgba(16,185,129,.16); --ok-fg: #6ee7b7;
+        --warn-bg: rgba(245,158,11,.16); --warn-fg: #fcd34d;
       }
     }
     * { box-sizing: border-box; }
@@ -35,6 +37,7 @@
       border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
+    .url-bar.warn { background: var(--warn-bg); color: var(--warn-fg); }
     .url-bar code { font-family: Consolas, monospace; font-weight: 700; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .card {
@@ -45,6 +48,7 @@
     .card p, .card ol { margin: 0; font-size: 13.5px; color: var(--muted); }
     .card ol { padding-left: 18px; }
     .card li { margin-bottom: 5px; }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
     .btn {
       display: inline-block; text-align: center; background: var(--accent); color: #fff;
       border: none; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; font-weight: 700;
@@ -71,8 +75,8 @@
       </div>
     </header>
 
-    <div class="url-bar">
-      <span>Live HTTPS Host Detected: <code id="liveUrlText"></code></span>
+    <div class="url-bar" id="urlBar">
+      <span><span id="urlLabel">Live HTTPS Host Detected:</span> <code id="liveUrlText"></code></span>
       <a href="taskpane.html" style="color:inherit;font-weight:700;">Preview Add-in UI →</a>
     </div>
 
@@ -86,31 +90,38 @@
             <li>Open Word → <strong>Home → Add-ins → More Add-ins → SHARED FOLDER → BetterCite</strong>, then open the <strong>References</strong> tab.</li>
           </ol>
         </div>
-        <button class="btn" id="btnDlWindows">Download Windows Installer (.bat)</button>
+        <div class="btn-group">
+          <button class="btn" id="btnDlWindows">Download Windows Installer (.bat)</button>
+        </div>
       </div>
 
       <div class="card">
         <div>
           <h2>macOS Desktop Word</h2>
           <ol>
-            <li>Download the macOS installer below.</li>
-            <li>Right-click <strong>Install-BetterCite-Mac.command</strong> → <strong>Open</strong>.</li>
-            <li>Open Word → <strong>Home → Add-ins → Developer Add-ins → BetterCite</strong>, then open the <strong>References</strong> tab.</li>
+            <li>Quit Word (<strong>Cmd+Q</strong>) and download the macOS installer below.</li>
+            <li>Open <strong>Terminal</strong> and run <code>bash ~/Downloads/Install-BetterCite-Mac.command</code>.</li>
+            <li>Open Word → <strong>Home → Add-ins → More Add-ins → Developer Add-ins → BetterCite</strong>, then open the <strong>References</strong> tab.</li>
           </ol>
         </div>
-        <button class="btn" id="btnDlMac">Download macOS Installer (.command)</button>
+        <div class="btn-group">
+          <button class="btn" id="btnDlMac">Download macOS Installer (.command)</button>
+          <button class="btn btn-outline" id="btnCopyMacCmd">Copy Terminal Command</button>
+        </div>
       </div>
 
       <div class="card">
         <div>
           <h2>Word on the Web (Any OS)</h2>
           <ol>
-            <li>Download <strong>manifest.xml</strong> below.</li>
+            <li>Download <strong>bettercite-manifest.xml</strong> below.</li>
             <li>Open any document in <a href="https://word.cloud.microsoft/" target="_blank" rel="noopener">word.cloud.microsoft</a>.</li>
-            <li>Click <strong>Home → Add-ins → More Settings → Upload My Add-in</strong> and select <code>manifest.xml</code>.</li>
+            <li>Click <strong>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</strong> (or <strong>More Settings → Upload My Add-in</strong>) and select <code>bettercite-manifest.xml</code>.</li>
           </ol>
         </div>
-        <button class="btn btn-outline" id="btnDlManifest">Download manifest.xml</button>
+        <div class="btn-group">
+          <button class="btn btn-outline" id="btnDlManifest">Download bettercite-manifest.xml</button>
+        </div>
       </div>
     </div>
 
@@ -123,12 +134,27 @@
 
   <script>
     (function () {
-      const basePath = window.location.pathname.replace(/\/[^/]*$/, "").replace(/\/$/, "");
+      const basePath = window.location.pathname.replace(/\/[^/]*\.[^/]+$/, "").replace(/\/$/, "");
       const appOrigin = window.location.origin;
       const appUrl = appOrigin + basePath;
+      const isHttps = window.location.protocol === "https:";
       document.getElementById("liveUrlText").textContent = appUrl;
+      if (!isHttps) {
+        document.getElementById("urlBar").classList.add("warn");
+        document.getElementById("urlLabel").textContent = "Warning — Non-HTTPS Host (Word requires HTTPS):";
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
 
       function buildManifestXml() {
+        const safeAppUrl = escapeXml(appUrl);
+        const safeAppOrigin = escapeXml(appOrigin);
         return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -141,12 +167,12 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="BetterCite"/>
   <Description DefaultValue="Search PubMed, OpenAlex, Europe PMC, and Google Scholar and insert formatted citations in 34+ journal styles."/>
-  <IconUrl DefaultValue="${appUrl}/assets/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="${appUrl}/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="${appUrl}/index.html"/>
-  <AppDomains><AppDomain>${appOrigin}</AppDomain></AppDomains>
+  <IconUrl DefaultValue="${safeAppUrl}/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="${safeAppUrl}/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="${safeAppUrl}/index.html"/>
+  <AppDomains><AppDomain>${safeAppOrigin}</AppDomain></AppDomains>
   <Hosts><Host Name="Document"/></Hosts>
-  <DefaultSettings><SourceLocation DefaultValue="${appUrl}/taskpane.html"/></DefaultSettings>
+  <DefaultSettings><SourceLocation DefaultValue="${safeAppUrl}/taskpane.html"/></DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts><Host xsi:type="Document"><DesktopFormFactor>
@@ -168,8 +194,8 @@
       </ExtensionPoint>
     </DesktopFormFactor></Host></Hosts>
     <Resources>
-      <bt:Images><bt:Image id="Icon.16x16" DefaultValue="${appUrl}/assets/icon-16.png"/><bt:Image id="Icon.32x32" DefaultValue="${appUrl}/assets/icon-32.png"/><bt:Image id="Icon.80x80" DefaultValue="${appUrl}/assets/icon-80.png"/></bt:Images>
-      <bt:Urls><bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="${appUrl}/index.html"/><bt:Url id="Commands.Url" DefaultValue="${appUrl}/commands.html"/><bt:Url id="Taskpane.Url" DefaultValue="${appUrl}/taskpane.html"/></bt:Urls>
+      <bt:Images><bt:Image id="Icon.16x16" DefaultValue="${safeAppUrl}/assets/icon-16.png"/><bt:Image id="Icon.32x32" DefaultValue="${safeAppUrl}/assets/icon-32.png"/><bt:Image id="Icon.80x80" DefaultValue="${safeAppUrl}/assets/icon-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="${safeAppUrl}/index.html"/><bt:Url id="Commands.Url" DefaultValue="${safeAppUrl}/commands.html"/><bt:Url id="Taskpane.Url" DefaultValue="${safeAppUrl}/taskpane.html"/></bt:Urls>
       <bt:ShortStrings><bt:String id="GetStarted.Title" DefaultValue="Get started with BetterCite"/><bt:String id="CommandsGroup.Label" DefaultValue="BetterCite"/><bt:String id="TaskpaneButton.Label" DefaultValue="BetterCite"/></bt:ShortStrings>
       <bt:LongStrings><bt:String id="GetStarted.Description" DefaultValue="BetterCite loaded successfully. Go to the References tab and click BetterCite to get started."/><bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open BetterCite to search academic literature and insert formatted citations."/></bt:LongStrings>
     </Resources>
@@ -190,26 +216,86 @@
       });
 
       document.getElementById("btnDlMac").addEventListener("click", () => {
-        const xml = buildManifestXml();
-        const script = `#!/bin/bash\nset -e\nWEF_DIR="$HOME/Library/Containers/com.microsoft.Word/Data/Documents/wef"\nmkdir -p "$WEF_DIR"\ncat << 'EOF_MANIFEST' > "$WEF_DIR/bettercite-manifest.xml"\n${xml}\nEOF_MANIFEST\necho ""\necho "===================================================="\necho " BetterCite v2.1 installed for Microsoft Word (Mac)!"\necho "===================================================="\necho " 1. Quit and reopen Microsoft Word."\necho " 2. Click Home -> Add-ins -> Developer Add-ins -> BetterCite."\necho " 3. Open the References tab and click BetterCite."\necho ""\nread -p "Press Enter to close..."\n`;
+        const xml = buildManifestXml().replace(/\r\n/g, "\n");
+        const script = [
+          "#!/bin/bash",
+          "set -euo pipefail",
+          'WEF_DIR="$HOME/Library/Containers/com.microsoft.Word/Data/Documents/wef"',
+          'WEF_CACHE="$HOME/Library/Containers/com.microsoft.Word/Data/Library/Application Support/Microsoft/Office/16.0/Wef"',
+          'MANIFEST="$WEF_DIR/bettercite-manifest.xml"',
+          'mkdir -p "$WEF_DIR"',
+          "cat << 'EOF_MANIFEST' > \"$MANIFEST\"",
+          xml,
+          "EOF_MANIFEST",
+          'chmod 644 "$MANIFEST"',
+          'if command -v xmllint >/dev/null 2>&1; then',
+          '  xmllint --noout "$MANIFEST"',
+          "fi",
+          'if [ -d "$WEF_CACHE" ]; then',
+          '  find "$WEF_CACHE" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true',
+          "fi",
+          'echo ""',
+          'echo "===================================================="',
+          'echo " BetterCite v2.1 installed for Microsoft Word (Mac)!"',
+          'echo "===================================================="',
+          'if pgrep -x "Microsoft Word" >/dev/null 2>&1; then',
+          '  echo " [NOTE] Microsoft Word is currently running. Please Quit (Cmd+Q) and reopen Word."',
+          "fi",
+          'echo " 1. Quit (Cmd+Q) and reopen Microsoft Word."',
+          'echo " 2. Click Home -> Add-ins -> More Add-ins -> Developer Add-ins -> BetterCite."',
+          'echo " 3. Open the References tab and click BetterCite."',
+          'echo ""',
+          'if [ -t 0 ]; then',
+          '  read -r -p "Press Enter to close..."',
+          "fi",
+          ""
+        ].join("\n");
         downloadFile("Install-BetterCite-Mac.command", script, "application/x-sh");
       });
 
+      document.getElementById("btnCopyMacCmd").addEventListener("click", async () => {
+        const cmd = "bash ~/Downloads/Install-BetterCite-Mac.command";
+        const btn = document.getElementById("btnCopyMacCmd");
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = "Copied! Paste in Terminal";
+          setTimeout(() => { btn.textContent = "Copy Terminal Command"; }, 2500);
+        } catch {
+          window.prompt("Copy and run this command in Terminal:", cmd);
+        }
+      });
+
       document.getElementById("btnDlWindows").addEventListener("click", () => {
-        const xml = buildManifestXml();
-        const psCmd = "$raw = Get-Content -Raw -Encoding UTF8 $env:SELF; $idx = $raw.IndexOf('<?xml'); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx); $wef = Join-Path $env:LOCALAPPDATA 'Microsoft\\Office\\16.0\\Wef'; if (Test-Path $wef) { Get-ChildItem -Path $wef -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }; $dir = Join-Path $env:LOCALAPPDATA 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') 2>&1 | Out-Null }; $g = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; $r = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $g; New-Item -Path $r -Force | Out-Null; Set-ItemProperty -Path $r -Name 'Id' -Value $g; Set-ItemProperty -Path $r -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); Set-ItemProperty -Path $r -Name 'Flags' -Type DWord -Value 1; Write-Host '[SUCCESS] BetterCite v2.1 installed and cache cleared!' -ForegroundColor Green; Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite, then open the References tab.'";
+        const xml = buildManifestXml().replace(/\r?\n/g, "\r\n");
+        const psUserCmd = "try { $wef = Join-Path $env:LOCALAPPDATA 'Microsoft\\Office\\16.0\\Wef'; if (Test-Path -LiteralPath $wef) { Get-ChildItem -LiteralPath $wef -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }; $g = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; $r = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $g; New-Item -Path $r -Force | Out-Null; Set-ItemProperty -Path $r -Name 'Id' -Value $g; Set-ItemProperty -Path $r -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); Set-ItemProperty -Path $r -Name 'Flags' -Type DWord -Value 1 } catch { Write-Host ('[ERROR] ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }";
+        const psAdminCmd = "try { $marker = '<' + '?xml'; $raw = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:SELF; $idx = $raw.LastIndexOf($marker); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx).Trim(); [void][xml]$xml; $dir = Join-Path $env:ProgramData 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev -ErrorAction Stop | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Failed to create SMB share BetterCiteCatalog.' } }; $unc = '\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog\\bettercite-manifest.xml'; if (-not (Test-Path -LiteralPath $unc)) { throw ('Share created, but UNC path is not accessible: ' + $unc) }; Write-Host '[SUCCESS] BetterCite v2.1 installed and verified!' -ForegroundColor Green; Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite, then open the References tab.' } catch { Write-Host ('[ERROR] ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }";
         const bat = [
           "@echo off",
           "title BetterCite Installer for Microsoft Word",
           "setlocal",
           'set "SELF=%~f0"',
+          'if /i "%~1"=="--elevated" goto :elevated',
+          "echo Configuring Microsoft Word catalog for current user...",
+          `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psUserCmd}"`,
+          "if errorlevel 1 (",
+          "  echo.",
+          "  pause",
+          "  exit /b 1",
+          ")",
           "net session >nul 2>&1",
-          "if %errorlevel% neq 0 (",
-          '  powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:SELF -Verb RunAs"',
+          "if errorlevel 1 (",
+          `  powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:SELF -ArgumentList '--elevated' -Verb RunAs"`,
+          "  if errorlevel 1 (",
+          "    echo [ERROR] Administrator permission is required to create the local Word add-in share.",
+          "    echo.",
+          "    pause",
+          "    exit /b 1",
+          "  )",
           "  exit /b",
           ")",
+          ":elevated",
           "echo Installing BetterCite v2.1 for Microsoft Word...",
-          `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psCmd}"`,
+          `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psAdminCmd}"`,
           "echo.",
           "pause",
           "exit /b",
@@ -220,4 +306,5 @@
     })();
   </script>
 </body>
+</html>
 </html>

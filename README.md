@@ -2,7 +2,7 @@
 
 **BetterCite** is a cross-platform Microsoft Word add-in that lets you search live academic literature directly inside Word, evaluate article impact at a glance, and insert co-author-safe citations and bibliographies in 34+ major journal styles—without maintaining a personal reference library or external account.
 
-> **Install Portal:** https://bettercite.fil-emrich.workers.dev
+Open the **[BetterCite Install Portal](https://bettercite.fil-emrich.workers.dev)** in your browser and follow the instructions for your platform.
 
 ---
 
@@ -34,16 +34,18 @@ Open the **[BetterCite Install Portal](https://<your-username>.github.io/<repo-n
 
 ### macOS (Microsoft Word Desktop)
 
-1. On the Install Portal, click **Download macOS Installer (.command)** to download `Install-BetterCite-Mac.command`.
-2. **Right-click** `Install-BetterCite-Mac.command` and select **Open** (this copies the manifest into Word's `wef` directory).
-3. Quit and reopen Microsoft Word.
+1. Quit Microsoft Word (**Cmd+Q**).
+2. On the Install Portal, click **Download macOS Installer (.command)** to download `Install-BetterCite-Mac.command`.
+3. Open **Terminal** and run:
+   ```bash
+   bash ~/Downloads/Install-BetterCite-Mac.command
 4. Go to **Home → Add-ins → Developer Add-ins → BetterCite**, then open the **References** tab and click **BetterCite**.
 
 ### Word on the Web (Windows, macOS, Linux, Chromebook)
 
-1. On the Install Portal, click **Download manifest.xml** to save `bettercite-manifest.xml`.
+1. On the Install Portal, click **Download bettercite-manifest.xml**.
 2. Open any document at [word.cloud.microsoft](https://word.cloud.microsoft/).
-3. Go to **Home → Add-ins → More Settings → Upload My Add-in**, select `bettercite-manifest.xml`, and click **Upload**.
+3. Go to **Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in** (or **More Settings → Upload My Add-in**), select `bettercite-manifest.xml`, and click **Upload**.
 4. Open the **References** tab and click **BetterCite**.
 
 ---
@@ -63,7 +65,7 @@ Open the **[BetterCite Install Portal](https://<your-username>.github.io/<repo-n
   ```powershell
   Remove-Item -Path "HKCU:\Software\Microsoft\Office\16.0\WEF\TrustedCatalogs\{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}" -Force -ErrorAction SilentlyContinue
   Remove-SmbShare -Name "BetterCiteCatalog" -Force -ErrorAction SilentlyContinue
-  Remove-Item -Path "$env:LOCALAPPDATA\BetterCite" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item -Path "$env:ProgramData\BetterCite", "$env:LOCALAPPDATA\BetterCite" -Recurse -Force -ErrorAction SilentlyContinue
   ```
 - **macOS:** Delete the manifest file from Terminal:
   ```bash

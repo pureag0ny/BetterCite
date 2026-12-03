@@ -70,7 +70,7 @@
     <header class="hero">
       <img src="assets/icon-128.png" alt="BetterCite" />
       <div>
-        <h1>BetterCite for Microsoft Word <span class="pill">v2.1 Cross-OS</span></h1>
+        <h1>BetterCite for Microsoft Word <span class="pill">v1.0 Cross-OS</span></h1>
         <p>Search PubMed, OpenAlex, Europe PMC &amp; Google Scholar directly in Word, inspect impact metrics, and co-author manuscripts in 34+ journal styles — zero local servers or personal reference libraries required.</p>
       </div>
     </header>
@@ -162,7 +162,7 @@
   xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
   xsi:type="TaskPaneApp">
   <Id>7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70</Id>
-  <Version>2.1.0.0</Version>
+  <Version>1.0.0.0</Version>
   <ProviderName>BetterCite</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="BetterCite"/>
@@ -236,7 +236,7 @@
           "fi",
           'echo ""',
           'echo "===================================================="',
-          'echo " BetterCite v2.1 installed for Microsoft Word (Mac)!"',
+          'echo " BetterCite v1.0 installed for Microsoft Word (Mac)!"',
           'echo "===================================================="',
           'if pgrep -x "Microsoft Word" >/dev/null 2>&1; then',
           '  echo " [NOTE] Microsoft Word is currently running. Please Quit (Cmd+Q) and reopen Word."',
@@ -268,7 +268,7 @@
       document.getElementById("btnDlWindows").addEventListener("click", () => {
         const xml = buildManifestXml().replace(/\r?\n/g, "\r\n");
         const psUserCmd = "try { $wef = Join-Path $env:LOCALAPPDATA 'Microsoft\\Office\\16.0\\Wef'; if (Test-Path -LiteralPath $wef) { Get-ChildItem -LiteralPath $wef -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }; $g = '{7b4f9c2e-8a1d-4e5b-9f3c-2d6a8e1b4c70}'; $r = 'HKCU:\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\' + $g; New-Item -Path $r -Force | Out-Null; Set-ItemProperty -Path $r -Name 'Id' -Value $g; Set-ItemProperty -Path $r -Name 'Url' -Value ('\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog'); Set-ItemProperty -Path $r -Name 'Flags' -Type DWord -Value 1 } catch { Write-Host ('[ERROR] ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }";
-        const psAdminCmd = "try { $marker = '<' + '?xml'; $raw = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:SELF; $idx = $raw.LastIndexOf($marker); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx).Trim(); [void][xml]$xml; $dir = Join-Path $env:ProgramData 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev -ErrorAction Stop | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Failed to create SMB share BetterCiteCatalog.' } }; $unc = '\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog\\bettercite-manifest.xml'; if (-not (Test-Path -LiteralPath $unc)) { throw ('Share created, but UNC path is not accessible: ' + $unc) }; Write-Host '[SUCCESS] BetterCite v2.1 installed and verified!' -ForegroundColor Green; Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite, then open the References tab.' } catch { Write-Host ('[ERROR] ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }";
+        const psAdminCmd = "try { $marker = '<' + '?xml'; $raw = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:SELF; $idx = $raw.LastIndexOf($marker); if ($idx -lt 0) { throw 'Embedded manifest not found.' }; $xml = $raw.Substring($idx).Trim(); [void][xml]$xml; $dir = Join-Path $env:ProgramData 'BetterCite\\Catalog'; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $m = Join-Path $dir 'bettercite-manifest.xml'; [System.IO.File]::WriteAllText($m, $xml, (New-Object System.Text.UTF8Encoding($false))); $ev = (New-Object System.Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([System.Security.Principal.NTAccount]).Value; $ok = $false; try { Remove-SmbShare -Name 'BetterCiteCatalog' -Force -ErrorAction SilentlyContinue; New-SmbShare -Name 'BetterCiteCatalog' -Path $dir -ReadAccess $ev -ErrorAction Stop | Out-Null; $ok = $true } catch {}; if (-not $ok) { & net.exe share BetterCiteCatalog /delete 2>&1 | Out-Null; & net.exe share ('BetterCiteCatalog=' + $dir) ('/GRANT:' + $ev + ',READ') | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Failed to create SMB share BetterCiteCatalog.' } }; $unc = '\\\\' + $env:COMPUTERNAME + '\\BetterCiteCatalog\\bettercite-manifest.xml'; if (-not (Test-Path -LiteralPath $unc)) { throw ('Share created, but UNC path is not accessible: ' + $unc) }; Write-Host '[SUCCESS] BetterCite v1.0 installed and verified!' -ForegroundColor Green; Write-Host 'Open Word -> Home -> Add-ins -> More Add-ins -> SHARED FOLDER -> BetterCite, then open the References tab.' } catch { Write-Host ('[ERROR] ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }";
         const bat = [
           "@echo off",
           "title BetterCite Installer for Microsoft Word",
@@ -294,7 +294,7 @@
           "  exit /b",
           ")",
           ":elevated",
-          "echo Installing BetterCite v2.1 for Microsoft Word...",
+          "echo Installing BetterCite v1.0 for Microsoft Word...",
           `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psAdminCmd}"`,
           "echo.",
           "pause",
